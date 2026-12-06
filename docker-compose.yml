@@ -1,0 +1,14 @@
+# Local PostgreSQL for development and tests:  docker compose up -d
+# (MinIO is installed with Homebrew instead; see the README.)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres   # local-only dummy password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

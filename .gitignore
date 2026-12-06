@@ -1,0 +1,22 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+/config/master.key
+/config/credentials/*.key
+
+# Bundler
+/.bundle
+
+# Logs, temp files, stored blobs
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/

@@ -1,7 +1,5 @@
 require "base64"
 
-# HTTP layer only: read the request, call BlobService, turn the result
-# (or error) into JSON. It never touches a storage adapter directly.
 module V1
   class BlobsController < ApplicationController
     rescue_from BlobService::InvalidInput, with: -> (e) { render_error(:bad_request, e.message) }
@@ -24,13 +22,12 @@ module V1
 
     private
 
-    # POST returns this without "data"; GET includes it.
     def metadata_json(blob, data: nil)
       {
         id: blob.blob_id,
         data: data,
-        size: blob.size.to_s,                    # the brief shows size as a string
-        created_at: blob.created_at.utc.iso8601  # e.g. "2026-12-06T12:00:00Z"
+        size: blob.size.to_s,
+        created_at: blob.created_at.utc.iso8601
       }.compact
     end
   end

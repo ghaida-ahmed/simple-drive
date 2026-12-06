@@ -1,8 +1,7 @@
 require "socket"
 require "uri"
 
-# The S3 tests need a running MinIO (see README). When it is not running,
-# those tests are SKIPPED with a clear message instead of failing.
+# S3 tests need a running MinIO server; they are skipped when it is not reachable.
 module MinioHelper
   ENDPOINT   = ENV.fetch("S3_TEST_ENDPOINT", ENV.fetch("S3_ENDPOINT", "http://localhost:9000"))
   ACCESS_KEY = ENV.fetch("S3_TEST_ACCESS_KEY", ENV.fetch("S3_ACCESS_KEY", "minioadmin"))
@@ -23,7 +22,6 @@ module MinioHelper
                            access_key: ACCESS_KEY, secret_key: SECRET_KEY)
   end
 
-  # Call from a test's setup. Skips the test if MinIO is not running.
   def minio_adapter!
     skip "NEEDS LOCAL SERVICE: MinIO is not running at #{ENDPOINT} (see README)" unless MinioHelper.available?
     adapter = MinioHelper.adapter

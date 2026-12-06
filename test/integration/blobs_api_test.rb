@@ -12,7 +12,16 @@ class BlobsApiLocalTest < ActionDispatch::IntegrationTest
 
   teardown do
     Storage.current = nil
+    File.chmod(0o700, @root)
     FileUtils.remove_entry(@root)
+  end
+
+  test "storage failure returns 502 and rolls back the metadata" do
+    File.chmod(0o500, @root)
+    post_blob("unwritable", Base64.strict_encode64("x"))
+    assert_response :bad_gateway
+    assert_match(/storage backend error/, json["error"])
+    assert_equal 0, Blob.count
   end
 end
 

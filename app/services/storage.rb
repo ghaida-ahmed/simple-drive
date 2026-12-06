@@ -1,11 +1,9 @@
-# Picks the storage adapter from configuration.
+# Builds the storage adapter selected by STORAGE_BACKEND.
 #
-# Every adapter has the same two methods:
-#   write(key, bytes)  -> stores the bytes
-#   read(key)          -> returns the bytes, or raises Storage::NotFound
-#
-# Code outside this folder only talks to Storage.current, so switching
-# adapters is a configuration change (STORAGE_BACKEND), not a code change.
+# Every adapter implements:
+#   write(key, bytes)
+#   read(key)  -> bytes, or raises Storage::NotFound
+# Any other storage failure is raised as Storage::Error.
 module Storage
   class Error < StandardError; end
   class NotFound < Error; end

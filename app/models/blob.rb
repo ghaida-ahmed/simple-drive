@@ -1,13 +1,12 @@
 require "digest"
 
-# One row per stored blob: id, size and timestamps. No file contents.
+# Blob metadata only; the bytes live in the configured storage backend.
 class Blob < ApplicationRecord
   validates :blob_id, presence: true, uniqueness: true
   validates :size, numericality: { greater_than_or_equal_to: 0 }
 
-  # The name the storage adapters use for this blob. It is a SHA-256 hash of
-  # the client's id, so an id like "../../etc/passwd" or "a/b.png" can never
-  # become a real filesystem path or a strange S3 key.
+  # Adapters store blobs under SHA-256(id), so client ids such as
+  # "../../etc/passwd" never become filesystem paths or raw S3 keys.
   def self.storage_key_for(blob_id)
     Digest::SHA256.hexdigest(blob_id)
   end

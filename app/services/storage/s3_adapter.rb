@@ -2,11 +2,8 @@ require "net/http"
 require "uri"
 
 module Storage
-  # Talks to any S3-compatible service (AWS S3, MinIO) with plain HTTP:
-  #   PUT /<bucket>/<key>  to upload
-  #   GET /<bucket>/<key>  to download
-  # Every request is signed with AWS Signature V4 (see S3Signer).
-  # No AWS SDK or S3 gem is used.
+  # Stores blobs in an S3-compatible service (AWS S3, MinIO) using Net::HTTP.
+  # Requests are signed with AWS Signature V4 (see S3Signer).
   class S3Adapter
     def initialize(endpoint:, region:, bucket:, access_key:, secret_key:)
       @endpoint = URI(endpoint)
@@ -28,8 +25,7 @@ module Storage
       raise Error, "S3 download failed: HTTP #{response.code}"
     end
 
-    # Creates the bucket (used by `bin/rails s3:create_bucket` and the tests).
-    # Fine to call when it already exists.
+    # Used by `bin/rails s3:create_bucket` and the tests. Safe to repeat.
     def create_bucket
       response = request(Net::HTTP::Put, "/#{@bucket}")
       return if response.is_a?(Net::HTTPSuccess)
@@ -39,8 +35,8 @@ module Storage
 
     private
 
-    # Path-style URLs (http://host:9000/bucket/key) work with MinIO and AWS.
-    # Our keys are hex hashes, so the path never needs URL-encoding.
+    # Path-style URLs (http://host:9000/bucket/key). Keys are hex digests,
+    # so the path never needs URL-encoding.
     def request(method_class, path, body = "")
       headers = @signer.sign(method: method_class::METHOD, host: host_header, path: path, body: body)
 

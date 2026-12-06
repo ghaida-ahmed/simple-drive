@@ -20,6 +20,13 @@ class LocalAdapterTest < ActiveSupport::TestCase
     assert_equal ["#{@root}/#{key[0, 2]}/#{key}"], files
   end
 
+  test "file system errors are raised as Storage::Error" do
+    File.chmod(0o500, @root) # read-only directory
+    assert_raises(Storage::Error) { adapter.write(key_for("readonly"), "x") }
+  ensure
+    File.chmod(0o700, @root)
+  end
+
   test "refuses a key that is not a hash" do
     assert_raises(ArgumentError) { adapter.write("../evil", "x") }
   end
